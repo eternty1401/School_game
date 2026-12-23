@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏚️ اتاق فرار — عمارت نفرین‌شده</title>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #15151f;
+  --bg3: #1e1e2e;
+  --wall: #2a2a3a;
+  --floor: #1a1a25;
+  --gold: #fbbf24;
+  --gold-d: #d97706;
+  --red: #dc2626;
+  --red-d: #991b1b;
+  --green: #10b981;
+  --green-d: #059669;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --border: #374151;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ===== ATMOSPHERE ===== */
+.fog {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.7) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+.vignette {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  box-shadow: inset 0 0 200px 50px rgba(0,0,0,0.9);
+  pointer-events: none;
+  z-index: 9997;
+}
+.candle-flicker {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(251,191,36,0.03), transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+  animation: flicker 3s infinite;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+  25%, 75% { opacity: 0.85; }
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: rgba(10, 10, 15, 0.95);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  flex-shrink: 0;
+}
+.logo {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(251,191,36,0.5);
+}
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.top-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.top-btn:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.top-btn.active {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: rgba(251,191,36,0.1);
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 2;
+}
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.screen.scrollable {
+  justify-content: flex-start;
+  padding-top: 30px;
+}
+
+/* ===== INTRO ===== */
+.intro {
+  max-width: 700px;
+  text-align: center;
+  animation: fadeIn 1.5s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.intro-house {
+  font-size: 6rem;
+  filter: drop-shadow(0 0 30px rgba(220,38,38,0.6));
+  animation: pulse 3s infinite;
+  margin-bottom: 20px;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.intro h1 {
+  font-size: 2rem;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #dc2626, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 30px rgba(220,38,38,0.3);
+}
+.intro-story {
+  background: rgba(30, 30, 46, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+  font-size: 1.05rem;
+  line-height: 2;
+  text-align: right;
+  color: var(--text);
+}
+.intro-story p {
+  margin-bottom: 12px;
+}
+.intro-story p:last-child { margin-bottom: 0; }
+.intro-story em {
+  color: var(--gold);
+  font-style: normal;
+  font-weight: 700;
+}
+.big-btn {
+  background: linear-gradient(135deg, var(--red), var(--red-d));
+  color: white;
+  border: none;
+  padding: 16px 48px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s;
+  box-shadow: 0 0 30px rgba(220,38,38,0.5);
+  animation: glow 2s infinite;
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 30px rgba(220,38,38,0.5); }
+  50% { box-shadow: 0 0 50px rgba(220,38,38,0.8); }
+}
+.big-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0 60px rgba(220,38,38,0.9);
+}
+.big-btn.gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-d));
+  box-shadow: 0 0 30px rgba(251,191,36,0.5);
+}
+.big-btn.gold:hover {
+  box-shadow: 0 0 60px rgba(251,191,36,0.9);
+}
+
+/* ===== HALL (MAIN ROOM) ===== */
+.hall {
+  width: 100%;
+  max-width: 1200px;
+  padding: 20px;
+  animation: fadeIn 0.6s;
+}
+.hall-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.hall-header h2 {
+  font-size: 1.5rem;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(251,191,36,0.5);
+  margin-bottom: 8px;
+}
+.hall-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(30, 30, 46, 0.8);
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.hall-progress .keys {
+  font-size: 1rem;
+  letter-spacing: 2px;
+}
+
+/* Doors grid */
+.doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.door {
+  background: linear-gradient(180deg, #3a2a1a, #2a1a0f);
+  border: 3px solid #4a3020;
+  border-radius: 12px 12px 4px 4px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.6);
+}
+.door:hover:not(.locked) {
+  transform: translateY(-6px);
+  border-color: var(--gold);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 8px 30px rgba(251,191,36,0.4);
+}
+.door.locked {
+  background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+  border-color: #444;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.door.opened {
+  background: linear-gradient(180deg, #1a3a1a, #0f250f);
+  border-color: var(--green);
+  cursor: default;
+  box-shadow: inset 0 0 20px rgba(16,185,129,0.2), 0 4px 12px rgba(0,0,0,0.6);
+}
+.door.opened:hover { transform: none; }
+.door-emoji {
+  font-size: 2.2rem;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 0 8px rgba(0,0,0,0.5));
+}
+.door-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+.door-status {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.door-num {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--gold);
+  color: #78350f;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.door.opened .door-num {
+  background: var(--green);
+  color: white;
+}
+
+/* Final door */
+.final-door {
+  background: linear-gradient(180deg, #4a1a1a, #2a0a0a);
+  border: 4px solid var(--red);
+  border-radius: 16px 16px 8px 8px;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.3s;
+  position: relative;
+  max-width: 400px;
+  margin: 0 auto;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 0 40px rgba(220,38,38,0.4);
+  animation: doorPulse 2s infinite;
+}
+@keyframes doorPulse {
+  0%, 100% { box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 0 40px rgba(220,38,38,0.4); }
+  50% { box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 0 60px rgba(220,38,38,0.8); }
+}
+.final-door.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  animation: none;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.7);
+}
+.final-door:not(.locked):hover {
+  transform: scale(1.03);
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.7), 0 0 80px rgba(220,38,38,1);
+}
+.final-door-emoji {
+  font-size: 4rem;
+  margin-bottom: 8px;
+}
+.final-door h3 {
+  font-size: 1.2rem;
+  color: #fca5a5;
+  margin-bottom: 8px;
+}
+.final-door p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ===== PUZZLE ROOM ===== */
+.puzzle-room {
+  max-width: 750px;
+  width: 100%;
+  animation: fadeIn 0.5s;
+}
+.room-scene {
+  background: linear-gradient(180deg, #1a1a25 0%, #2a2a3a 70%, #1a1a25 100%);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
+  min-height: 400px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 0 60px rgba(0,0,0,0.7);
+}
+.room-scene::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.5;
+}
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.room-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(251,191,36,0.4);
+}
+.room-progress {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  background: rgba(0,0,0,0.4);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.puzzle-count {
+  display: flex;
+  gap: 4px;
+}
+.puzzle-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: 0.3s;
+}
+.puzzle-dot.done {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+.puzzle-dot.current {
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  animation: dotPulse 1.5s infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+.puzzle-content {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 20px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+.puzzle-type {
+  display: inline-block;
+  background: var(--purple);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  align-self: flex-start;
+}
+.puzzle-question {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+  line-height: 1.9;
+  color: var(--text);
+}
+.puzzle-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.puzzle-option {
+  background: var(--bg3);
+  color: var(--text);
+  border: 2px solid var(--border);
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-align: right;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: 500;
+}
+.puzzle-option:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: #2a2a3a;
+  transform: translateX(-4px);
+}
+.puzzle-option:disabled { cursor: default; }
+.puzzle-option.correct {
+  border-color: var(--green);
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  box-shadow: 0 0 15px rgba(16,185,129,0.4);
+}
+.puzzle-option.wrong {
+  border-color: var(--red);
+  background: rgba(220, 38, 38, 0.15);
+  color: #fca5a5;
+}
+.puzzle-option.shake { animation: shake 0.4s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+.fib-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg3);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.fib-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(251,191,36,0.3);
+}
+.submit-btn {
+  background: linear-gradient(135deg, var(--gold), var(--gold-d));
+  color: #78350f;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s;
+  width: 100%;
+}
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(251,191,36,0.6);
+}
+.submit-btn:disabled { opacity: 0.5; cursor: default; }
+
+.feedback {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  animation: popIn 0.3s;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+.feedback.correct {
+  background: rgba(16, 185, 129, 0.15);
+  border-right: 4px solid var(--green);
+  color: #d1fae5;
+}
+.feedback.wrong {
+  background: rgba(220, 38, 38, 0.15);
+  border-right: 4px solid var(--red);
+  color: #fee2e2;
+}
+.feedback strong { color: white; display: block; margin-bottom: 4px; }
+
+/* ===== KEY REVEAL ===== */
+.key-reveal {
+  text-align: center;
+  padding: 40px 20px;
+  animation: keyReveal 0.8s ease-out;
+}
+@keyframes keyReveal {
+  0% { opacity: 0; transform: scale(0.3) rotate(-180deg); }
+  60% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.key-emoji {
+  font-size: 6rem;
+  filter: drop-shadow(0 0 30px var(--gold));
+  animation: keyFloat 2s infinite;
+  margin-bottom: 16px;
+}
+@keyframes keyFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.key-reveal h3 {
+  font-size: 1.5rem;
+  color: var(--gold);
+  margin-bottom: 8px;
+  text-shadow: 0 0 20px rgba(251,191,36,0.6);
+}
+.key-reveal p {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* ===== ESCAPE SEQUENCE ===== */
+.escape {
+  text-align: center;
+  max-width: 700px;
+  animation: fadeIn 1s;
+}
+.escape-door {
+  font-size: 8rem;
+  margin-bottom: 20px;
+  animation: doorOpen 2s ease-out;
+}
+@keyframes doorOpen {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.escape h1 {
+  font-size: 2.2rem;
+  color: var(--gold);
+  margin-bottom: 12px;
+  text-shadow: 0 0 30px rgba(251,191,36,0.6);
+  animation: glowText 2s infinite;
+}
+@keyframes glowText {
+  0%, 100% { text-shadow: 0 0 20px rgba(251,191,36,0.5); }
+  50% { text-shadow: 0 0 40px rgba(251,191,36,1); }
+}
+.escape p {
+  font-size: 1.1rem;
+  color: var(--muted);
+  margin-bottom: 24px;
+  line-height: 2;
+}
+.escape-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.escape-stat {
+  background: rgba(30, 30, 46, 0.7);
+  padding: 14px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.escape-stat-val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+.escape-stat-lbl {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ===== NARRATOR VOICE TOGGLE ===== */
+.voice-indicator {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(30, 30, 46, 0.95);
+  border: 1px solid var(--gold);
+  border-radius: 30px;
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 9999;
+  animation: voicePulse 2s infinite;
+}
+@keyframes voicePulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(251,191,36,0.3); }
+  50% { box-shadow: 0 0 20px rgba(251,191,36,0.6); }
+}
+.voice-indicator.hidden {
+  display: none;
+}
+
+/* ===== CONFETTI ===== */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  z-index: 99999;
+  animation: confettiFall 2s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+  animation: fadeIn 0.3s;
+}
+.modal {
+  background: var(--bg3);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  animation: popIn 0.3s;
+}
+.modal h3 { color: var(--gold); margin-bottom: 12px; }
+.modal p { color: var(--muted); margin-bottom: 20px; line-height: 1.7; }
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.modal-btn {
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: 0.2s;
+}
+.modal-btn.cancel {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.modal-btn.confirm {
+  background: linear-gradient(135deg, var(--red), var(--red-d));
+  color: white;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .intro h1 { font-size: 1.5rem; }
+  .intro-story { padding: 16px; font-size: 0.9rem; }
+  .doors { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  .door { padding: 10px 6px; min-height: 130px; }
+  .door-emoji { font-size: 1.6rem; }
+  .door-title { font-size: 0.65rem; }
+  .door-num { font-size: 0.6rem; padding: 2px 6px; }
+  .puzzle-question { font-size: 0.95rem; }
+  .puzzle-option { padding: 10px 12px; font-size: 0.85rem; }
+  .room-scene { padding: 16px; }
+  .final-door-emoji { font-size: 3rem; }
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="candle-flicker"></div>
+<div class="vignette"></div>
+<div class="fog"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">🏚️ عمارت نفرین‌شده</div>
+  <div class="topbar-actions">
+    <button class="top-btn active" id="voice-toggle" onclick="toggleVoice()">🔊 صدا</button>
+    <button class="top-btn" onclick="showResetConfirm()">🔄 شروع دوباره</button>
+  </div>
+</div>
+
+<!-- INTRO SCREEN -->
+<div id="screen-intro" class="screen active">
+  <div class="intro">
+    <div class="intro-house">🏚️</div>
+    <h1>عمارت نفرین‌شده</h1>
+    <div class="intro-story">
+      <p>چشمانت را باز می‌کنی. در یک اتاق تاریک و سرد هستی. <em>هیچ دری پشت سرت نیست.</em></p>
+      <p>روی دیوار، یادداشتی می‌بینی که با خطی لرزان نوشته شده:</p>
+      <p><em>«برای فرار از این عمارت، باید ۱۲ اتاق را یکی‌یکی باز کنی. در هر اتاق، ۵ معما در انتظار توست. اگر همه را درست حل کنی، کلید آن اتاق را می‌گیری. با ۱۲ کلید، کلید اصلی به دست می‌آید و در نهایی باز می‌شود... اما مراقب باش! در اتاق آخر، چیزی در انتظار توست که تا به حال ندیده‌ای.»</em></p>
+      <p>نفس عمیقی می‌کشی. <em>باید فرار کنی.</em> راهی جز حل معماها نیست.</p>
+    </div>
+    <button class="big-btn" onclick="startGame()">🚪 ورود به عمارت</button>
+  </div>
+</div>
+
+<!-- HALL SCREEN -->
+<div id="screen-hall" class="screen scrollable">
+  <div class="hall">
+    <div class="hall-header">
+      <h2>🏛️ تالار اصلی</h2>
+      <div class="hall-progress">
+        <span>🔑 کلیدها:</span>
+        <span class="keys" id="hall-keys">۰/۱۲</span>
+      </div>
+    </div>
+    <div class="doors" id="doors-grid"></div>
+    <div class="final-door locked" id="final-door" onclick="tryFinalDoor()">
+      <div class="final-door-emoji">🚪</div>
+      <h3>در نهایی</h3>
+      <p id="final-door-text">برای باز شدن، ۱۲ کلید لازم است</p>
+    </div>
+  </div>
+</div>
+
+<!-- PUZZLE SCREEN -->
+<div id="screen-puzzle" class="screen scrollable">
+  <div class="puzzle-room">
+    <div class="room-scene">
+      <div class="room-header">
+        <span class="room-title" id="room-title">اتاق ۱</span>
+        <div class="room-progress">
+          <span class="puzzle-count" id="puzzle-count"></span>
+          <span id="puzzle-counter">۱/۵</span>
+        </div>
+      </div>
+      <div class="puzzle-content" id="puzzle-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ESCAPE SCREEN -->
+<div id="screen-escape" class="screen">
+  <div class="escape">
+    <div class="escape-door">🚪</div>
+    <h1>✨ فرار کردی! ✨</h1>
+    <p>در نهایی باز شد. نور از بیرون می‌تابد. تو از عمارت نفرین‌شده فرار کردی!<br>اما این تازه آغاز ماجراست...</p>
+    <div class="escape-stats">
+      <div class="escape-stat"><div class="escape-stat-val" id="escape-xp">۰</div><div class="escape-stat-lbl">امتیاز</div></div>
+      <div class="escape-stat"><div class="escape-stat-val" id="escape-time">۰</div><div class="escape-stat-lbl">دقیقه</div></div>
+      <div class="escape-stat"><div class="escape-stat-val" id="escape-correct">۰</div><div class="escape-stat-lbl">پاسخ درست</div></div>
+      <div class="escape-stat"><div class="escape-stat-val" id="escape-wrong">۰</div><div class="escape-stat-lbl">پاسخ غلط</div></div>
+    </div>
+    <button class="big-btn gold" onclick="showScreen('hall');renderHall()">🔑 بازگشت به تالار</button>
+  </div>
+</div>
+
+<!-- VOICE INDICATOR -->
+<div class="voice-indicator hidden" id="voice-indicator">
+  <span>🔊 در حال خواندن...</span>
+</div>
+
+<script>
+// ==================== TTS (PERSIAN VOICE) ====================
+let voiceEnabled = true;
+let persianVoice = null;
+let isSpeaking = false;
+
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  persianVoice = voices.find(v => v.lang === 'fa-IR') || voices.find(v => v.lang.startsWith('fa')) || null;
+}
+
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+function speak(text, options = {}) {
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'fa-IR';
+  utterance.rate = options.rate || 1;
+  utterance.pitch = options.pitch || 1;
+  utterance.volume = options.volume || 1;
+  if (persianVoice) utterance.voice = persianVoice;
+  
+  utterance.onstart = () => {
+    isSpeaking = true;
+    document.getElementById('voice-indicator').classList.remove('hidden');
+  };
+  utterance.onend = () => {
+    isSpeaking = false;
+    document.getElementById('voice-indicator').classList.add('hidden');
+  };
+  utterance.onerror = () => {
+    isSpeaking = false;
+    document.getElementById('voice-indicator').classList.add('hidden');
+  };
+  
+  speechSynthesis.speak(utterance);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById('voice-toggle');
+  btn.classList.toggle('active', voiceEnabled);
+  btn.textContent = voiceEnabled ? '🔊 صدا' : '🔇 بی‌صدا';
+  if (!voiceEnabled) speechSynthesis.cancel();
+  else speak('صدا روشن شد');
+}
+
+function stopVoice() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+// ==================== SOUND EFFECTS ====================
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+}
+function playTone(freq, duration = 0.15, type = 'sine', volume = 0.15) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.frequency.value = freq;
+  osc.type = type;
+  gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.start(); osc.stop(audioCtx.currentTime + duration);
+}
+function sfxCorrect() {
+  playTone(523, 0.1); setTimeout(() => playTone(659, 0.1), 100); setTimeout(() => playTone(784, 0.2), 200);
+}
+function sfxWrong() {
+  playTone(200, 0.3, 'sawtooth', 0.2);
+}
+function sfxKey() {
+  [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.2), i * 80));
+}
+function sfxOpen() {
+  playTone(400, 0.1); setTimeout(() => playTone(600, 0.1), 80); setTimeout(() => playTone(800, 0.3), 160);
+}
+function sfxWin() {
+  [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'triangle', 0.25), i * 100));
+}
+
+// ==================== CONFETTI ====================
+function launchConfetti(count = 40) {
+  const colors = ['#fbbf24', '#f472b6', '#22d3ee', '#10b981', '#a78bfa', '#f97316'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.top = '-10px';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+// ==================== QUESTIONS DATA ====================
+const QUESTIONS = {
+  1: [
+    {type:'mcq', q:'زمین چندمین سیارهٔ منظومهٔ خورشیدی است؟', options:['اول','دوم','سوم','چهارم'], correct:2, exp:'زمین سومین سیارهٔ منظومهٔ خورشیدی است و تنها سیاره‌ای است که در آن حیات وجود دارد.'},
+    {type:'tf', q:'خورشید یکی از میلیاردها ستارهٔ کهکشان راه شیری است.', correct:true, exp:'خورشید تنها یکی از میلیاردها ستارهٔ کهکشان راه شیری است.'},
+    {type:'fib', q:'زمین حدود ۴/۵ ___ سال عمر دارد.', answers:['میلیارد'], exp:'دانشمندان عمر زمین و منظومهٔ خورشیدی را حدود ۴/۵ میلیارد سال تخمین می‌زنند.'},
+    {type:'mcq', q:'کدام یک از سیارات درونی منظومهٔ خورشیدی است؟', options:['برجیس','کیوان','بهرام','اورانوس'], correct:2, exp:'چهار سیارهٔ درونی: تیر، ناهید، زمین، بهرام.'},
+    {type:'mcq', q:'منظومهٔ خورشیدی دارای چند سیاره است؟', options:['۶','۷','۸','۹'], correct:2, exp:'منظومهٔ خورشیدی دارای ۸ سیاره است.'}
+  ],
+  2: [
+    {type:'mcq', q:'حرکت وضعی زمین چقدر طول می‌کشد؟', options:['۱۲ ساعت','۲۴ ساعت','۳۶۵ روز','یک ماه'], correct:1, exp:'زمین در هر ۲۴ ساعت یک دور به دور محور خود می‌چرخد.'},
+    {type:'tf', q:'سال کبیسه هر ۴ سال یک بار تکرار می‌شود.', correct:true, exp:'برای جبران کسری ۶ ساعته، هر ۴ سال یک روز به سال اضافه می‌شود.'},
+    {type:'fib', q:'زمین در هر ۲۴ ساعت یک دور به دور ___ خود می‌چرخد.', answers:['محور'], exp:'حرکت وضعی زمین به دور محور آن است.'},
+    {type:'mcq', q:'انقلاب تابستانی چه زمانی رخ می‌دهد؟', options:['اول فروردین','اول تیر','اول مهر','اول دی'], correct:1, exp:'انقلاب تابستانی اول تیر رخ می‌دهد.'},
+    {type:'mcq', q:'هر ۱۵ درجهٔ طول جغرافیایی چند ساعت اختلاف زمان ایجاد می‌کند؟', options:['۱ ساعت','۲ ساعت','۳ ساعت','۱۵ ساعت'], correct:0, exp:'۳۶۰ ÷ ۲۴ = ۱۵؛ پس هر ۱۵ درجه یک ساعت اختلاف زمان است.'}
+  ],
+  3: [
+    {type:'mcq', q:'کدام یک از چهار محیط زمین نیست؟', options:['سنگ کره','آب کره','هوا کره','آهن کره'], correct:3, exp:'چهار محیط زمین: سنگ کره، آب کره، هوا کره، زیست کره.'},
+    {type:'tf', q:'چین‌خوردگی از عوامل بیرونی تغییر ناهمواری است.', correct:false, exp:'چین‌خوردگی از عوامل درونی است. عوامل بیرونی: هوازدگی و فرسایش.'},
+    {type:'fib', q:'بلندترین قلهٔ جهان ___ است.', answers:['اورست','قله اورست'], exp:'قلهٔ اورست با ۸۸۴۸ متر بلندترین قلهٔ جهان است.'},
+    {type:'mcq', q:'حدود چند درصد سطح زمین را آب تشکیل می‌دهد؟', options:['۵۱٪','۶۱٪','۷۱٪','۸۱٪'], correct:2, exp:'حدود ۷۱٪ سطح کرهٔ زمین را آب تشکیل می‌دهد.'},
+    {type:'mcq', q:'عمیق‌ترین نقطهٔ زمین کجاست؟', options:['درازگودال ماریانا','اقیانوس اطلس','دریای مدیترانه','خلیج فارس'], correct:0, exp:'درازگودال ماریانا با عمق ~۱۱۰۰۰ متر، عمیق‌ترین نقطهٔ زمین است.'}
+  ],
+  4: [
+    {type:'mcq', q:'پهناورترین و عمیق‌ترین اقیانوس جهان کدام است؟', options:['آرام','اطلس','هند','منجمد شمالی'], correct:0, exp:'اقیانوس آرام پهناورترین و عمیق‌ترین اقیانوس جهان است.'},
+    {type:'tf', q:'لایهٔ اُزُن در پوشَن‌سپهر قرار دارد.', correct:true, exp:'لایهٔ اُزُن در پوشَن‌سپهر (استراتوسفر) قرار دارد.'},
+    {type:'fib', q:'هر ۱۰۰۰ متر ارتفاع، ___ درجه دما کاهش می‌یابد.', answers:['۶','شش'], exp:'در وَردسپهر، به ازای هر ۱۰۰۰ متر، ۶ درجه دما کاهش می‌یابد.'},
+    {type:'mcq', q:'ترکیب هواکره به ترتیب چیست؟', options:['۷۸٪ نیتروژن، ۲۱٪ اکسیژن','۷۸٪ اکسیژن، ۲۱٪ نیتروژن','۵۰٪ نیتروژن، ۵۰٪ اکسیژن','۹۰٪ اکسیژن، ۱۰٪ نیتروژن'], correct:0, exp:'هواکره ۷۸٪ نیتروژن، ۲۱٪ اکسیژن و ۱٪ سایر گازها دارد.'},
+    {type:'mcq', q:'کدام گاز از گازهای گلخانه‌ای است؟', options:['اکسیژن','نیتروژن','دی‌اکسید کربن','هلیوم'], correct:2, exp:'گازهای گلخانه‌ای: بخار آب، دی‌اکسید کربن، متان و اُزُن.'}
+  ],
+  5: [
+    {type:'mcq', q:'مهم‌ترین عوامل مؤثر بر بوم کدام‌اند؟', options:['دما و بارش','خاک و باد','ارتفاع و عرض','فشار و رطوبت'], correct:0, exp:'از میان عناصر آب و هوایی، دما و بارش مهم‌ترین تأثیر را بر بوم دارند.'},
+    {type:'tf', q:'جنگل‌های بارانی استوایی بیشترین تنوع زیستی جهان را دارند.', correct:true, exp:'جنگل‌های بارانی استوایی بیشترین تنوع زیستی جهان را دارند.'},
+    {type:'fib', q:'گسترده‌ترین بوم جهان ___ است.', answers:['تایگا'], exp:'تایگا از گسترده‌ترین زیست‌بوم‌های جهان است.'},
+    {type:'mcq', q:'بارش سالیانهٔ بیابان چقدر است؟', options:['کمتر از ۵۰ میلی‌متر','۵۰ تا ۲۰۰ میلی‌متر','۲۰۰ تا ۵۰۰ میلی‌متر','بیش از ۱۰۰۰ میلی‌متر'], correct:0, exp:'بیابان سرزمین‌هایی با بارش سالیانه کمتر از ۵۰ میلی‌متر است.'},
+    {type:'mcq', q:'ساوان بیشترین وسعت را در کدام قاره دارد؟', options:['آسیا','آفریقا','آمریکای جنوبی','استرالیا'], correct:1, exp:'بیشترین وسعت ساوان در قارهٔ آفریقاست.'}
+  ],
+  6: [
+    {type:'mcq', q:'انقراض چیست؟', options:['مرگ آخرین عضو یک گونه','کاهش جمعیت','مهاجرت گونه‌ها','تغییر زیستگاه'], correct:0, exp:'انقراض یعنی مرگ آخرین عضو یک گونه؛ گونه برای همیشه ناپدید می‌شود.'},
+    {type:'tf', q:'جنگل‌زدایی از عوامل تخریب زیستگاه است.', correct:true, exp:'جنگل‌زدایی یعنی از بین بردن کامل جنگل که از عوامل تخریب زیستگاه است.'},
+    {type:'fib', q:'جنگل‌های بارانی استوایی به ___ زمین معروفند.', answers:['ریه','ریه های','ریه‌های'], exp:'جنگل‌های بارانی به دلیل تولید اکسیژن، به «ریه‌های زمین» معروف‌اند.'},
+    {type:'mcq', q:'چند درصد اکسیژن زمین توسط جنگل‌های بارانی تولید می‌شود؟', options:['۱۰٪','۲۵٪','۵۰٪','۸۰٪'], correct:2, exp:'جنگل‌های بارانی حدود ۵۰٪ اکسیژن سیارهٔ زمین را تولید می‌کنند.'},
+    {type:'mcq', q:'سازمان بین‌المللی حفاظت از طبیعت کدام است؟', options:['UNICEF','UNESCO','IUCN','WHO'], correct:2, exp:'IUCN (اتحادیهٔ بین‌المللی حفاظت از طبیعت) نهاد بین‌المللی حفاظت از زیست‌بوم‌هاست.'}
+  ],
+  7: [
+    {type:'mcq', q:'جمعیت جهان در سال ۲۰۲۲ از چه عددی گذشت؟', options:['۶ میلیارد','۷ میلیارد','۸ میلیارد','۹ میلیارد'], correct:2, exp:'در ماه‌های پایانی سال ۲۰۲۲، جمعیت جهان از مرز ۸ میلیارد نفر گذشت.'},
+    {type:'tf', q:'مهاجرت اجباری به دلیل جنگ و اشغال رخ می‌دهد.', correct:true, exp:'مهاجرت اجباری به دلیل قحطی، خشکسالی، جنگ و اشغال رخ می‌دهد.'},
+    {type:'fib', q:'رشد طبیعی جمعیت = موالید − ___', answers:['مرگ ومیر','مرگ و میر','مرگ‌ومیر'], exp:'رشد طبیعی جمعیت = میزان موالید − میزان مرگ‌ومیر.'},
+    {type:'mcq', q:'پیش‌بینی جمعیت جهان تا سال ۲۰۵۰ چقدر است؟', options:['۹ میلیارد','۱۰ میلیارد','۱۱ میلیارد','۱۵ میلیارد'], correct:2, exp:'پیش‌بینی می‌شود جمعیت جهان تا سال ۲۰۵۰ به حدود ۱۱ میلیارد نفر برسد.'},
+    {type:'mcq', q:'کدام کشور دارای رشد منفی جمعیت است؟', options:['هند','روسیه','نیجریه','برزیل'], correct:1, exp:'روسیه، آلمان و ژاپن از کشورهای دارای رشد منفی جمعیت هستند.'}
+  ],
+  8: [
+    {type:'mcq', q:'HDI چیست؟', options:['شاخص تولید ناخالص','شاخص توسعهٔ انسانی','شاخص رشد جمعیت','شاخص توسعهٔ صنعتی'], correct:1, exp:'HDI = Human Development Index = شاخص توسعهٔ انسانی.'},
+    {type:'tf', q:'استعمار و استثمار تاریخی از علل نابرابری در جهان است.', correct:true, exp:'استعمار، وابستگی اقتصادی، جنگ‌ها و فساد از علل نابرابری هستند.'},
+    {type:'fib', q:'عدد HDI بین ۰ تا ___ است.', answers:['یک','۱','1'], exp:'HDI عددی بین ۰ تا ۱ است؛ هرچه به ۱ نزدیک‌تر، توسعه‌یافته‌تر.'},
+    {type:'mcq', q:'سه بُعد شاخص توسعهٔ انسانی کدام‌اند؟', options:['سلامت، آموزش، سطح زندگی','صنعت، کشاورزی، تجارت','جمعیت، درآمد، مسکن','آب، هوا، خاک'], correct:0, exp:'HDI سه بُعد دارد: سلامت (امید به زندگی)، آموزش (سواد)، سطح زندگی (درآمد سرانه).'},
+    {type:'mcq', q:'کدام سازمان بین‌المللی در حمایت از کودکان فعالیت می‌کند؟', options:['یونسکو','یونیسف','سازمان ملل','اوپک'], correct:1, exp:'یونیسف (UNICEF) صندوق کودکان سازمان ملل متحد است.'}
+  ],
+  9: [
+    {type:'mcq', q:'صفویه در چه سالی تشکیل شد؟', options:['۸۹۰ هـ.ق','۹۰۷ هـ.ق','۹۹۶ هـ.ق','۱۰۳۸ هـ.ق'], correct:1, exp:'دولت صفوی در سال ۹۰۷ هـ.ق به دست شاه اسماعیل اول تشکیل شد.'},
+    {type:'tf', q:'جنگ چالدران بین ایران و عثمانی رخ داد.', correct:true, exp:'جنگ چالدران (۹۲۰ هـ.ق) بین ایران و عثمانی رخ داد و به شکست ایران انجامید.'},
+    {type:'fib', q:'شاه اسماعیل ___ را مذهب رسمی ایران کرد.', answers:['تشیع','شیعه'], exp:'شاه اسماعیل اول تشیع را مذهب رسمی ایران کرد.'},
+    {type:'mcq', q:'شاه عباس پایتخت را به کجا منتقل کرد؟', options:['تبریز','قزوین','اصفهان','شیراز'], correct:2, exp:'شاه عباس اول پایتخت را از قزوین به اصفهان منتقل کرد.'},
+    {type:'mcq', q:'میدان نقش جهان در کدام شهر است؟', options:['شیراز','تبریز','اصفهان','قزوین'], correct:2, exp:'میدان نقش جهان در اصفهان، پایتخت صفویه، قرار دارد.'}
+  ],
+  10: [
+    {type:'mcq', q:'کدام یک از عالمان بزرگ عصر صفوی است؟', options:['شیخ بهایی','ابن سینا','فارابی','خوارزمی'], correct:0, exp:'شیخ بهایی، میرداماد و ملاصدرا از عالمان بزرگ عصر صفوی هستند.'},
+    {type:'tf', q:'ابریشم مهم‌ترین کالای صادراتی عصر صفوی بود.', correct:true, exp:'ابریشم از مهم‌ترین کالاهای صادراتی عصر صفوی بود.'},
+    {type:'fib', q:'میدان نقش جهان در شهر ___ است.', answers:['اصفهان'], exp:'میدان نقش جهان در اصفهان قرار دارد.'},
+    {type:'mcq', q:'مهم‌ترین صنعت دستی عصر صفوی چه بود؟', options:['کاشی‌کاری','قالی‌بافی','فلزکاری','شیشه‌گری'], correct:1, exp:'قالی‌بافی از مهم‌ترین صنایع دستی عصر صفوی بود.'},
+    {type:'mcq', q:'کدام یک از بناهای مهم عصر صفوی است؟', options:['تخت جمشید','مسجد شیخ لطف‌الله','طاق بستان','گنبد قابوس'], correct:1, exp:'مسجد شیخ لطف‌الله، مسجد شاه و پل سی‌وسه‌پل از بناهای عصر صفوی هستند.'}
+  ],
+  11: [
+    {type:'mcq', q:'صفویه در چه سالی سقوط کرد؟', options:['۹۰۷ هـ.ق','۱۱۳۵ هـ.ق','۱۱۴۸ هـ.ق','۱۲۱۸ هـ.ق'], correct:1, exp:'در سال ۱۱۳۵ هـ.ق، محمود افغان به اصفهان حمله کرد و صفویه سقوط کرد.'},
+    {type:'tf', q:'نادرشاه افغان‌ها را از ایران بیرون راند.', correct:true, exp:'نادرشاه افشار افغان‌ها و عثمانی‌ها را از ایران بیرون راند.'},
+    {type:'fib', q:'کریم‌خان زند را ___ می‌خواندند.', answers:['وکیل الرعایا','وکیل‌الرعایا'], exp:'کریم‌خان زند را «وکیل‌الرعایا» می‌خواندند.'},
+    {type:'mcq', q:'قرارداد ترکمانچای پس از کدام جنگ بسته شد؟', options:['جنگ اول ایران و روس','جنگ دوم ایران و روس','جنگ چالدران','جنگ کرنال'], correct:1, exp:'قرارداد ترکمانچای (۱۲۴۳ هـ.ق) پس از جنگ دوم ایران و روس بسته شد.'},
+    {type:'mcq', q:'کدام قرارداد منجر به از دست رفتن قفقاز شد؟', options:['گلستان','ترکمانچای','پاریس','رویترز'], correct:0, exp:'قرارداد گلستان (۱۲۲۸ هـ.ق) منجر به از دست رفتن بخش‌هایی از قفقاز شد.'}
+  ],
+  12: [
+    {type:'mcq', q:'امیرکبیر کدام مدرسه را تأسیس کرد؟', options:['دارالفنون','مدرسهٔ چهارباغ','حوزهٔ نجف','دانشگاه تهران'], correct:0, exp:'امیرکبیر دارالفنون را در سال ۱۲۶۶ هـ.ق تأسیس کرد.'},
+    {type:'tf', q:'قرارداد رژی مربوط به انحصار توتون و تنباکو بود.', correct:true, exp:'قرارداد رژی، انحصار توتون و تنباکو را به یک شرکت انگلیسی واگذار می‌کرد.'},
+    {type:'fib', q:'امیرکبیر در حمام فین ___ کشته شد.', answers:['کاشان'], exp:'امیرکبیر در حمام فین کاشان به دست دشمنان کشته شد.'},
+    {type:'mcq', q:'جنبش تنباکو به رهبری چه کسی بود؟', options:['میرزای شیرازی','شیخ فضل‌الله نوری','سید جمال‌الدین اسدآبادی','میرزا ملکم‌خان'], correct:0, exp:'میرزای شیرازی با فتوای تحریم تنباکو، رهبری جنبش تنباکو را بر عهده داشت.'},
+    {type:'mcq', q:'کدام یک از قراردادهای ننگین دوران قاجار است؟', options:['رویترز','گلستان','ترکمانچای','پاریس'], correct:0, exp:'قرارداد رویترز از قراردادهای ننگین دوران قاجار است.'}
+  ]
+};
+
+const ROOM_INFO = {
+  1: {emoji: '🌍', title: 'اتاق سیاره', subtitle: 'در این اتاق، نقشه‌های کیهانی روی دیوار است'},
+  2: {emoji: '🌐', title: 'اتاق چرخش', subtitle: 'ساعت‌هایی با زمان‌های عجیب روی دیوار'},
+  3: {emoji: '🏔️', title: 'اتاق کوهستان', subtitle: 'نقشه‌های ناهمواری روی زمین پهن است'},
+  4: {emoji: '🌊', title: 'اتاق اقیانوس', subtitle: 'صدای امواج از جایی می‌آید'},
+  5: {emoji: '🌲', title: 'اتاق جنگل', subtitle: 'بوی خاک و گیاه در فضا پیچیده'},
+  6: {emoji: '🐾', title: 'اتاق حیوانات', subtitle: 'نقش جانوران منقرض‌شده روی دیوار'},
+  7: {emoji: '👥', title: 'اتاق جمعیت', subtitle: 'نمودارهای رشد جمعیت روی دیوار'},
+  8: {emoji: '⚖️', title: 'اتاق عدالت', subtitle: 'تصاویری از فقر و ثروت روی دیوار'},
+  9: {emoji: '👑', title: 'اتاق پادشاهان', subtitle: 'نقش پادشاهان صفوی روی دیوار'},
+  10: {emoji: '🏛️', title: 'اتاق هنر', subtitle: 'نقاشی‌های مینیاتور روی دیوار'},
+  11: {emoji: '⚔️', title: 'اتاق جنگ', subtitle: 'شمشیرها و سپرهای قدیمی'},
+  12: {emoji: '📜', title: 'اتاق قراردادها', subtitle: 'قراردادهای قدیمی روی میز'}
+};
+
+// ==================== STATE ====================
+const STORAGE_KEY = 'escape_room_v1';
+let state = {
+  keys: {},          // {lessonNum: true}
+  totalXP: 0,
+  totalCorrect: 0,
+  totalWrong: 0,
+  startTime: null,
+  escaped: false
+};
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved) state = Object.assign(state, saved);
+  } catch(e) {}
+}
+
+let currentRoom = null;
+
+// ==================== HELPERS ====================
+function toPersian(n) {
+  return String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[parseInt(d)]);
+}
+function normalizePersian(str) {
+  return String(str).trim()
+    .replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d).toString())
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d).toString())
+    .replace(/\s+/g, '')
+    .toLowerCase();
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ==================== SCREEN SWITCH ====================
+function showScreen(name) {
+  stopVoice();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+// ==================== START GAME ====================
+function startGame() {
+  initAudio();
+  if (!state.startTime) {
+    state.startTime = Date.now();
+    saveState();
+  }
+  speak('به عمارت نفرین‌شده خوش آمدی. برای فرار، باید دوازده اتاق را باز کنی. در هر اتاق پنج معما در انتظار توست. موفق باشی!');
+  setTimeout(() => {
+    showScreen('hall');
+    renderHall();
+  }, 1000);
+}
+
+// ==================== HALL ====================
+function renderHall() {
+  const grid = document.getElementById('doors-grid');
+  grid.innerHTML = '';
+  let keyCount = 0;
+
+  for (let i = 1; i <= 12; i++) {
+    const opened = state.keys[i];
+    if (opened) keyCount++;
+    const info = ROOM_INFO[i];
+    const door = document.createElement('div');
+    door.className = 'door' + (opened ? ' opened' : '');
+    door.innerHTML = `
+      <span class="door-num">${toPersian(i)}</span>
+      <div class="door-emoji">${opened ? '🔓' : '🚪'}</div>
+      <div class="door-title">${info.title}</div>
+      <div class="door-status">${opened ? '✅ باز شده' : '🔒 قفل'}</div>
+    `;
+    if (!opened) {
+      door.onclick = () => enterRoom(i);
+    }
+    grid.appendChild(door);
+  }
+
+  document.getElementById('hall-keys').textContent = toPersian(keyCount) + '/۱۲';
+
+  const finalDoor = document.getElementById('final-door');
+  const finalText = document.getElementById('final-door-text');
+  if (keyCount === 12) {
+    finalDoor.classList.remove('locked');
+    finalText.textContent = '✨ ۱۲ کلید جمع شد! در نهایی باز است.';
+  } else {
+    finalDoor.classList.add('locked');
+    finalText.textContent = `برای باز شدن، ۱۲ کلید لازم است (${toPersian(keyCount)}/۱۲)`;
+  }
+}
+
+// ==================== ENTER ROOM ====================
+function enterRoom(lessonNum) {
+  initAudio();
+  const info = ROOM_INFO[lessonNum];
+  const questions = shuffle([...QUESTIONS[lessonNum]]);
+  currentRoom = {
+    lesson: lessonNum,
+    questions,
+    index: 0,
+    answered: false,
+    correctCount: 0
+  };
+  showScreen('puzzle');
+  document.getElementById('room-title').textContent = `${info.emoji} ${info.title}`;
+  speak(`به ${info.title} وارد شدی. ${info.subtitle}.`);
+  setTimeout(() => renderPuzzle(), 800);
+}
+
+// ==================== RENDER PUZZLE ====================
+function renderPuzzle() {
+  if (currentRoom.index >= currentRoom.questions.length) {
+    finishRoom();
+    return;
+  }
+
+  const q = currentRoom.questions[currentRoom.index];
+  const qNum = currentRoom.index + 1;
+  const qTotal = currentRoom.questions.length;
+
+  // Update puzzle count dots
+  const dots = document.getElementById('puzzle-count');
+  dots.innerHTML = '';
+  for (let i = 0; i < qTotal; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'puzzle-dot' + (i < currentRoom.index ? ' done' : i === currentRoom.index ? ' current' : '');
+    dots.appendChild(dot);
+  }
+  document.getElementById('puzzle-counter').textContent = toPersian(qNum) + '/' + toPersian(qTotal);
+
+  const content = document.getElementById('puzzle-content');
+  content.innerHTML = '';
+  content.style.animation = 'none';
+  void content.offsetWidth;
+  content.style.animation = 'fadeIn 0.4s';
+
+  // Type badge
+  const badge = document.createElement('span');
+  badge.className = 'puzzle-type';
+  badge.textContent = q.type === 'mcq' ? '🔍 چهارگزینه‌ای' : q.type === 'tf' ? '⚖️ درست یا غلط' : '✍️ جای خالی';
+  content.appendChild(badge);
+
+  // Question
+  const questionEl = document.createElement('div');
+  questionEl.className = 'puzzle-question';
+  questionEl.textContent = q.q;
+  content.appendChild(questionEl);
+
+  // Read question
+  speak(q.q);
+
+  // Render based on type
+  if (q.type === 'mcq') renderMCQ(q, content);
+  else if (q.type === 'tf') renderTF(q, content);
+  else if (q.type === 'fib') renderFIB(q, content);
+}
+
+// ==================== MCQ ====================
+function renderMCQ(q, content) {
+  const optionsEl = document.createElement('div');
+  optionsEl.className = 'puzzle-options';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'puzzle-option';
+    btn.textContent = opt;
+    btn.onclick = () => answerMCQ(i, btn);
+    optionsEl.appendChild(btn);
+  });
+  content.appendChild(optionsEl);
+}
+
+function answerMCQ(selected, clickedBtn) {
+  if (currentRoom.answered) return;
+  currentRoom.answered = true;
+  const q = currentRoom.questions[currentRoom.index];
+  const isCorrect = selected === q.correct;
+  const options = document.querySelectorAll('.puzzle-option');
+  options.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    if (i === selected && !isCorrect) btn.classList.add('wrong', 'shake');
+  });
+  handleAnswer(isCorrect, q);
+}
+
+// ==================== TF ====================
+function renderTF(q, content) {
+  const optionsEl = document.createElement('div');
+  optionsEl.className = 'puzzle-options';
+  [{t: '✅ درست', v: true}, {t: '❌ غلط', v: false}].forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.className = 'puzzle-option';
+    btn.textContent = opt.t;
+    btn.onclick = () => answerTF(opt.v, btn);
+    optionsEl.appendChild(btn);
+  });
+  content.appendChild(optionsEl);
+}
+
+function answerTF(selected) {
+  if (currentRoom.answered) return;
+  currentRoom.answered = true;
+  const q = currentRoom.questions[currentRoom.index];
+  const isCorrect = selected === q.correct;
+  const options = document.querySelectorAll('.puzzle-option');
+  options.forEach(btn => btn.disabled = true);
+  options[q.correct ? 0 : 1].classList.add('correct');
+  if (!isCorrect) options[selected ? 0 : 1].classList.add('wrong', 'shake');
+  handleAnswer(isCorrect, q);
+}
+
+// ==================== FIB ====================
+function renderFIB(q, content) {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'fib-input';
+  input.placeholder = 'پاسخ خود را بنویسید...';
+  input.id = 'fib-input';
+  input.autocomplete = 'off';
+  input.onkeydown = (e) => { if (e.key === 'Enter') answerFIB(); };
+  content.appendChild(input);
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn';
+  btn.textContent = '🔍 بررسی پاسخ';
+  btn.id = 'fib-submit';
+  btn.onclick = answerFIB;
+  content.appendChild(btn);
+
+  setTimeout(() => input.focus(), 100);
+}
+
+function answerFIB() {
+  if (currentRoom.answered) return;
+  const input = document.getElementById('fib-input');
+  const submit = document.getElementById('fib-submit');
+  if (!input.value.trim()) return;
+  currentRoom.answered = true;
+  const q = currentRoom.questions[currentRoom.index];
+  const isCorrect = q.answers.some(a => normalizePersian(a) === normalizePersian(input.value));
+  input.disabled = true;
+  submit.disabled = true;
+  input.style.borderColor = isCorrect ? 'var(--green)' : 'var(--red)';
+  handleAnswer(isCorrect, q);
+}
+
+// ==================== HANDLE ANSWER ====================
+function handleAnswer(isCorrect, q) {
+  if (isCorrect) {
+    currentRoom.correctCount++;
+    state.totalCorrect++;
+    state.totalXP += 10;
+    sfxCorrect();
+    speak('آفرین! درست بود. ' + q.exp);
+  } else {
+    state.totalWrong++;
+    sfxWrong();
+    speak('اشکالی ندارد. پاسخ درست این بود. ' + q.exp);
+  }
+  saveState();
+
+  const content = document.getElementById('puzzle-content');
+  const feedback = document.createElement('div');
+  feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+  feedback.innerHTML = `
+    <strong>${isCorrect ? '✅ آفرین!' : '❌ اشکالی ندارد'}</strong>
+    ${isCorrect ? q.exp : `پاسخ درست: <strong>${getCorrectAnswer(q)}</strong><br>${q.exp}`}
+  `;
+  content.appendChild(feedback);
+
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'submit-btn';
+  nextBtn.style.marginTop = '12px';
+  nextBtn.textContent = currentRoom.index === currentRoom.questions.length - 1 ? '🔓 دریافت کلید' : 'سؤال بعدی →';
+  nextBtn.onclick = () => {
+    currentRoom.index++;
+    currentRoom.answered = false;
+    renderPuzzle();
+  };
+  content.appendChild(nextBtn);
+}
+
+function getCorrectAnswer(q) {
+  if (q.type === 'mcq') return q.options[q.correct];
+  if (q.type === 'tf') return q.correct ? 'درست' : 'غلط';
+  if (q.type === 'fib') return q.answers[0];
+  return '';
+}
+
+// ==================== FINISH ROOM ====================
+function finishRoom() {
+  const lessonNum = currentRoom.lesson;
+  state.keys[lessonNum] = true;
+  state.totalXP += 50;
+  saveState();
+  sfxKey();
+  sfxOpen();
+
+  const content = document.getElementById('puzzle-content');
+  content.innerHTML = `
+    <div class="key-reveal">
+      <div class="key-emoji">🔑</div>
+      <h3>کلید اتاق ${toPersian(lessonNum)} را گرفتی!</h3>
+      <p>با این کلید، یک قدم به فرار نزدیک‌تر شدی.</p>
+      <button class="big-btn gold" onclick="returnToHall()">🏛️ بازگشت به تالار</button>
+    </div>
+  `;
+  speak(`آفرین! کلید اتاق ${ROOM_INFO[lessonNum].title} را گرفتی. حالا باید به تالار برگردی.`);
+  launchConfetti(30);
+  setTimeout(() => launchConfetti(30), 500);
+
+  // Re-render hall in background
+  renderHall();
+}
+
+function returnToHall() {
+  currentRoom = null;
+  showScreen('hall');
+  renderHall();
+}
+
+// ==================== FINAL DOOR (BOSS) ====================
+function tryFinalDoor() {
+  const keyCount = Object.keys(state.keys).length;
+  if (keyCount < 12) {
+    speak('هنوز همهٔ کلیدها را نداری. باید هر دوازده اتاق را باز کنی.');
+    sfxWrong();
+    return;
+  }
+
+  // All keys collected - show boss room
+  showBossIntro();
+}
+
+function showBossIntro() {
+  speak('در نهایی باز شد. وارد اتاق آخر می‌شوی. در این اتاق، پانزده معمای نهایی در انتظار توست. اگر همه را درست حل کنی، راه فرار برای همیشه باز می‌شود. آماده‌ای؟');
+  
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `
+    <div class="modal">
+      <h3>🚪 در نهایی</h3>
+      <p>وارد اتاق آخر می‌شوی. پانزده معمای نهایی در انتظار توست که از همهٔ درس‌ها انتخاب شده‌اند. اگر همه را درست حل کنی، راه فرار برای همیشه باز می‌شود.</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="this.closest('.modal-overlay').remove()">بعداً</button>
+        <button class="modal-btn confirm" onclick="startBoss()">شروع نبرد</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function startBoss() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
+  // Gather 15 questions from all lessons
+  const allQuestions = [];
+  for (let l = 1; l <= 12; l++) {
+    QUESTIONS[l].forEach(q => allQuestions.push({...q, lesson: l}));
+  }
+  const picked = shuffle(allQuestions).slice(0, 15);
+  
+  currentRoom = {
+    lesson: 0, // boss
+    questions: picked,
+    index: 0,
+    answered: false,
+    correctCount: 0,
+    isBoss: true
+  };
+  showScreen('puzzle');
+  document.getElementById('room-title').textContent = '🔥 اتاق نهایی';
+  speak('نبرد نهایی آغاز شد! پانزده معما از همهٔ درس‌ها. موفق باشی!');
+  setTimeout(() => renderPuzzle(), 800);
+}
+
+// Override finishRoom for boss
+const originalFinishRoom = finishRoom;
+finishRoom = function() {
+  if (currentRoom && currentRoom.isBoss) {
+    const correct = currentRoom.correctCount;
+    const total = currentRoom.questions.length;
+    const percent = Math.round(correct / total * 100);
+
+    if (percent >= 60) {
+      // ESCAPED!
+      state.escaped = true;
+      state.totalXP += 200;
+      saveState();
+      sfxWin();
+      launchConfetti(80);
+      setTimeout(() => launchConfetti(80), 400);
+      setTimeout(() => launchConfetti(80), 800);
+      showEscapeScreen();
+    } else {
+      // Failed - try again
+      speak(`نبرد را باختی. ${toPersian(correct)} از ${toPersian(total)} درست بود. باید دوباره تلاش کنی.`);
+      const content = document.getElementById('puzzle-content');
+      content.innerHTML = `
+        <div class="key-reveal">
+          <div class="key-emoji" style="filter: drop-shadow(0 0 30px var(--red));">💀</div>
+          <h3 style="color: var(--red);">نبرد را باختی!</h3>
+          <p>${toPersian(correct)} از ${toPersian(total)} درست بود. باید دوباره تلاش کنی.</p>
+          <button class="big-btn" onclick="startBoss()">🔄 تلاش دوباره</button>
+          <button class="big-btn gold" onclick="returnToHall()" style="margin-top:10px;">🏛️ بازگشت به تالار</button>
+        </div>
+      `;
+    }
+    return;
+  }
+  originalFinishRoom();
+};
+
+// ==================== ESCAPE ====================
+function showEscapeScreen() {
+  const elapsed = state.startTime ? Math.floor((Date.now() - state.startTime) / 60000) : 0;
+  document.getElementById('escape-xp').textContent = toPersian(state.totalXP);
+  document.getElementById('escape-time').textContent = toPersian(elapsed);
+  document.getElementById('escape-correct').textContent = toPersian(state.totalCorrect);
+  document.getElementById('escape-wrong').textContent = toPersian(state.totalWrong);
+  
+  speak('تبریک می‌گویم! تو از عمارت نفرین‌شده فرار کردی! تمام دوازده اتاق را باز کردی و نبرد نهایی را بردی. حالا آزادی!');
+  
+  showScreen('escape');
+}
+
+// ==================== RESET ====================
+function showResetConfirm() {
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `
+    <div class="modal">
+      <h3>🔄 شروع دوباره</h3>
+      <p>آیا مطمئنی می‌خواهی همه‌چیز را از اول شروع کنی؟ تمام کلیدها و پیشرفتت از بین می‌رود.</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="this.closest('.modal-overlay').remove()">انصراف</button>
+        <button class="modal-btn confirm" onclick="resetGame()">بله، شروع دوباره</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function resetGame() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
+  state = {
+    keys: {},
+    totalXP: 0,
+    totalCorrect: 0,
+    totalWrong: 0,
+    startTime: null,
+    escaped: false
+  };
+  saveState();
+  speak('بازی از نو شروع شد. موفق باشی!');
+  showScreen('intro');
+}
+
+// ==================== INIT ====================
+loadState();
+
+// Load voices
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+// If already started, go to hall
+if (state.startTime && Object.keys(state.keys).length > 0) {
+  showScreen('hall');
+  renderHall();
+}
+
+// Prevent context menu
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// Voice indicator style
+const style = document.createElement('style');
+style.textContent = `
+  #voice-indicator.hidden { display: none; }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
